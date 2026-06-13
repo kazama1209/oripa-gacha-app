@@ -1,0 +1,518 @@
+:root {
+  --bg: #0e1118;
+  --panel: #171c27;
+  --panel-2: #1f2632;
+  --line: #2a3340;
+  --text: #e7ecf3;
+  --muted: #8b97a8;
+  --accent: #ffb800;
+  --good: #36d399;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: radial-gradient(1200px 600px at 50% -10%, #1b2230 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: -apple-system, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* ---- header ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 20px;
+  background: rgba(14,17,24,.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 800; font-size: 20px; letter-spacing: .5px; }
+.brand span { color: var(--accent); }
+.wallet {
+  margin-left: auto; display: flex; align-items: center; gap: 12px;
+}
+.points {
+  background: var(--panel-2); border: 1px solid var(--line);
+  padding: 8px 14px; border-radius: 999px; font-weight: 700;
+}
+.points b { color: var(--accent); }
+.charge-group { display: flex; align-items: center; gap: 6px; }
+.charge-label { font-size: 12px; color: var(--muted); }
+.charge-group .btn { padding: 8px 12px; }
+
+.container { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* ---- buttons ---- */
+button {
+  font-family: inherit; cursor: pointer; border: none; border-radius: 10px;
+  font-weight: 700; transition: transform .08s ease, filter .15s ease;
+}
+button:active { transform: translateY(1px) scale(.99); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.btn { padding: 10px 16px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+.btn:hover:not(:disabled) { filter: brightness(1.15); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), #ff8a00); color: #1a1300; }
+.btn-ghost { background: transparent; border: 1px solid var(--line); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ---- oripa cards grid ---- */
+.section-title { font-size: 14px; color: var(--muted); margin: 24px 0 12px; letter-spacing: 1px; }
+.oripa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.oripa {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.oripa-banner {
+  height: 150px; display: flex; align-items: flex-end; justify-content: flex-start;
+  position: relative; overflow: hidden; padding: 12px;
+}
+.oripa-banner .banner-emoji {
+  position: absolute; top: 8px; right: 12px; font-size: 40px; opacity: .85; z-index: 2;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}
+.oripa-banner::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, transparent 30%, rgba(10,13,20,.85));
+}
+/* A-3: 目玉カードのプレビュー（バナー内に重ねて並べる） */
+.banner-preview { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: -20px; z-index: 0; }
+.banner-preview .pv {
+  width: 64px; aspect-ratio: 5/7; border-radius: 6px; background-size: cover; background-position: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.6); border: 1.5px solid rgba(255,255,255,.2);
+  transform: rotate(var(--rot)); margin: 0 -12px;
+}
+.oripa-body { padding: 14px 16px 16px; }
+.oripa-name { font-weight: 800; font-size: 17px; margin-bottom: 2px; }
+.oripa-sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+
+/* A-3: 在庫ゲージ */
+.stock-gauge { margin-bottom: 12px; }
+.stock-gauge .bar { height: 7px; border-radius: 999px; background: #2a3340; overflow: hidden; }
+.stock-gauge .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--good), #2faa55); transition: width .4s ease; }
+.stock-gauge .label { font-size: 11px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; }
+.stock-gauge .fill.low { background: linear-gradient(90deg, #ff8a3b, #e23b3b); }
+.oripa-actions { display: flex; gap: 8px; }
+.oripa-actions .btn { flex: 1; text-align: center; }
+
+/* ---- rates table ---- */
+.rates { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.rates summary { cursor: pointer; }
+.rates table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.rates td { padding: 3px 0; }
+.pill {
+  display: inline-block; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; color: #11151c;
+}
+
+/* ---- overlay / result ---- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(6,8,12,.78); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.overlay.show { display: flex; }
+.result-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px; width: min(720px, 100%); max-height: 86vh; overflow: auto;
+  animation: pop .25s ease;
+}
+@keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.result-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px; justify-items: center; }
+
+/* =========================================================================
+ * TCG card — トレカ風カード
+ *  - 画像があるカード(.has-img): 実カード画像 + レア度縁 + ホロ光沢
+ *  - 画像が無いカード        : 枠 / ステータス / タイプを自前描画
+ * ========================================================================= */
+.tcg {
+  --r-color: #9aa4b2;
+  width: 132px; aspect-ratio: 5 / 7; border-radius: 10px;
+  background: linear-gradient(160deg, #232b39, #161b25);
+  border: 3px solid var(--r-color);
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: 7px; color: var(--text);
+}
+/* 画像モード */
+.tcg.has-img { padding: 0; background: #0b0e14; }
+.tcg.has-img .tcg-img { position: absolute; inset: 0; background-size: cover; background-position: center; z-index: 0; }
+.tcg.has-img .tcg-badge {
+  position: absolute; top: 5px; left: 5px; z-index: 2;
+  font-size: 9px; font-weight: 900; letter-spacing: .5px; color: #11151c;
+  padding: 2px 7px; border-radius: 999px; background: var(--r-color); box-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+
+/* レア度の発光 */
+.tcg.ssr { box-shadow: 0 0 0 1px #ffb800, 0 6px 26px #ffb80066; }
+.tcg.sr  { box-shadow: 0 0 0 1px #b06bff, 0 6px 22px #b06bff55; }
+.tcg.r   { box-shadow: 0 0 0 1px #3da5ff66, 0 6px 16px rgba(0,0,0,.5); }
+
+/* ホロ箔（SSR/SR）— 斜めの虹色シマー */
+.tcg.holo::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; z-index: 1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,0,128,.45), rgba(0,200,255,.45), rgba(180,255,0,.40), transparent 70%);
+  background-size: 250% 250%;
+  animation: holo 3.2s linear infinite;
+}
+@keyframes holo { 0% { background-position: 0% 0%; } 100% { background-position: 250% 250%; } }
+
+.tcg .tcg-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; z-index: 2; }
+.tcg .tcg-name { font-size: 11px; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 2px rgba(0,0,0,.6); overflow: hidden; }
+.tcg .tcg-stat { font-size: 9px; font-weight: 800; white-space: nowrap; opacity: .9; }
+.tcg .tcg-art {
+  flex: 1; margin: 6px 0; border-radius: 6px; z-index: 2;
+  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.14), rgba(0,0,0,.25));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46px; border: 1px solid rgba(255,255,255,.08);
+}
+.tcg .tcg-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; z-index: 2; }
+.tcg .tcg-type { font-size: 9px; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: #11151c; }
+.tcg .tcg-rar { font-size: 9px; font-weight: 900; color: var(--r-color); letter-spacing: .5px; }
+
+/* ---- A-2: 1枚ずつめくるフリップ ---- */
+.flip-card { width: 132px; aspect-ratio: 5 / 7; perspective: 800px; position: relative; }
+.flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+.flip-card.revealed .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-front { transform: rotateY(180deg); }
+.flip-front .tcg { width: 100%; height: 100%; }
+.card-back {
+  width: 100%; height: 100%; border-radius: 10px; border: 3px solid #3a4458;
+  background:
+    repeating-linear-gradient(45deg, #1d2433 0 8px, #222b3c 8px 16px),
+    radial-gradient(circle at 50% 50%, #2c3650, #141a26);
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+.flip-card.hot .card-back { animation: hotpulse 1s ease-in-out infinite; }
+@keyframes hotpulse { 0%,100% { box-shadow: 0 0 0 0 #ffb80000; } 50% { box-shadow: 0 0 22px 2px #ffb800aa; } }
+
+/* ---- A-2: SSR 金フラッシュ ---- */
+.flash {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #fff7d6 0%, #ffd75e 25%, #ffb80055 50%, transparent 72%);
+}
+.flash.go { animation: flashgo 1s ease-out; }
+@keyframes flashgo { 0% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+
+.result-actions { margin-top: 20px; display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+
+/* =========================================================================
+ * 演出強化: ①パック開封 ②紙吹雪 ③カードズーム
+ * ========================================================================= */
+
+/* ---- ① パック開封ステージ ---- */
+.pack-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 16px; }
+.pack {
+  --pk-accent: #ffb800;
+  width: 210px; aspect-ratio: 11 / 16; cursor: pointer; position: relative;
+  animation: packidle 2.4s ease-in-out infinite;
+}
+@keyframes packidle { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-9px) rotate(1.5deg); } }
+.pack.hot { animation: packhot .5s ease-in-out infinite; }
+@keyframes packhot { 0%,100% { transform: translateY(0) rotate(-2deg); } 25% { transform: translateY(-4px) rotate(2deg); } 75% { transform: translateY(-4px) rotate(-2deg); } }
+
+/* 上下2分割の半身（破れる演出用） */
+.pack-half { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; }
+.pack-half.top { top: 0; }
+.pack-half.bottom { top: 50%; }
+.pack-face {
+  position: absolute; left: 0; width: 100%; height: 200%;
+  border-radius: 16px; border: 2px solid rgba(255,255,255,.22);
+  background: linear-gradient(165deg, var(--pk-accent), #11151c 75%);
+  box-shadow: 0 22px 55px rgba(0,0,0,.6);
+  display: flex; align-items: center; justify-content: center; font-size: 84px; overflow: hidden;
+}
+.top .pack-face { top: 0; }
+.bottom .pack-face { top: -100%; }
+/* 光沢は分割せず1枚で重ねる（継ぎ目を出さない） */
+.pack-shine {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  border-radius: 16px; overflow: hidden;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.35), transparent 62%);
+  background-size: 250% 250%; animation: holo 3s linear infinite;
+}
+.pack.opening .pack-shine { animation: none; opacity: 0; }
+.pack.hot .pack-half.top    { box-shadow: 0 0 40px 6px #ffb800aa; }
+.pack.hot .pack-half.bottom { box-shadow: 0 0 40px 6px #ffb800aa; }
+.pack-emoji { position: relative; z-index: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
+.pack-tape {
+  position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 2;
+  background: repeating-linear-gradient(45deg, #ffffffcc 0 10px, #ffffff66 10px 20px); opacity: .35;
+}
+/* 裂け目から噴き出す光線 */
+.pack-beam {
+  position: absolute; left: 50%; top: 50%; width: 78%; height: 4px; transform: translate(-50%,-50%);
+  background: linear-gradient(90deg, transparent, #fff7d6 35%, #fff 50%, #fff7d6 65%, transparent);
+  opacity: 0; z-index: 5; border-radius: 4px; filter: blur(.3px);
+}
+
+/* 破る瞬間: 一瞬震える→上下に裂けて吹き飛ぶ→光線が噴出 */
+.pack.opening { animation: none; }
+.pack.opening .pack-half.top    { animation: ripTop .62s cubic-bezier(.4,0,.7,1) forwards; }
+.pack.opening .pack-half.bottom { animation: ripBottom .62s cubic-bezier(.4,0,.7,1) forwards; }
+.pack.opening .pack-beam        { animation: beamBurst .62s ease-out forwards; }
+@keyframes ripTop {
+  0% { transform: translateY(0) rotate(0); }
+  8% { transform: translateY(0) translateX(-3px) rotate(-1deg); }
+  16% { transform: translateY(0) translateX(3px) rotate(1deg); }
+  24% { transform: translateY(2%) rotate(0); }
+  100% { transform: translateY(-170%) rotate(-16deg); opacity: 0; }
+}
+@keyframes ripBottom {
+  0% { transform: translateY(0) rotate(0); }
+  8% { transform: translateY(0) translateX(3px) rotate(1deg); }
+  16% { transform: translateY(0) translateX(-3px) rotate(-1deg); }
+  24% { transform: translateY(-2%) rotate(0); }
+  100% { transform: translateY(170%) rotate(12deg); opacity: 0; }
+}
+@keyframes beamBurst {
+  0% { opacity: 0; height: 4px; width: 40%; }
+  22% { opacity: 0; height: 4px; }
+  35% { opacity: 1; height: 8px; width: 90%; }
+  70% { height: 200%; width: 70%; opacity: .85; }
+  100% { height: 260%; width: 50%; opacity: 0; }
+}
+
+/* 紙片 */
+.shred {
+  position: fixed; left: 50%; top: 45%; width: 9px; height: 12px; z-index: 66; border-radius: 1px;
+  background: var(--pk, #ffb800); box-shadow: 0 1px 3px rgba(0,0,0,.4); opacity: .95;
+  animation: shredfly .75s cubic-bezier(.2,.6,.4,1) forwards;
+}
+@keyframes shredfly {
+  0% { transform: translate(-50%,-50%) rotate(0); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)); opacity: 0; }
+}
+
+/* ---- 「ガコッ」 カードが上から落下→着地でつぶれる ---- */
+.flip-card.drop { animation: dropin .6s cubic-bezier(.2,.75,.35,1) both; }
+@keyframes dropin {
+  0%   { transform: translateY(-135%) rotate(-7deg); opacity: 0; }
+  45%  { opacity: 1; }
+  62%  { transform: translateY(6%) rotate(2deg) scaleY(.86) scaleX(1.06); }   /* 着地スカッシュ */
+  74%  { transform: translateY(-4%) rotate(-1deg) scaleY(1.06) scaleX(.97); } /* リバウンド */
+  86%  { transform: translateY(2%) scaleY(.97) scaleX(1.02); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+/* 着地の砂埃リング */
+.flip-card.drop::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; width: 70%; height: 14px;
+  transform: translateX(-50%) scale(0); border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,.35), transparent 70%);
+  animation: dust .6s ease-out .42s both; pointer-events: none;
+}
+@keyframes dust {
+  0% { transform: translateX(-50%) scale(.2); opacity: .8; }
+  100% { transform: translateX(-50%) scale(1.4); opacity: 0; }
+}
+.pack-hint { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: 1px; animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+
+/* ---- ② 紙吹雪 ---- */
+.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; overflow: hidden; }
+.confetti i {
+  position: absolute; top: -24px; width: 10px; height: 14px; border-radius: 2px; opacity: .95;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  0% { transform: translateY(-24px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: .25; }
+}
+
+/* ---- ③ カードズーム ---- */
+.result-grid .flip-card.revealed { cursor: zoom-in; }
+.coll-card-wrap { cursor: zoom-in; }
+.zoom-overlay {
+  position: fixed; inset: 0; z-index: 70; background: rgba(4,6,10,.85); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 24px;
+}
+.zoom-overlay.show { display: flex; }
+.zoom-overlay .tcg { width: min(360px, 82vw); animation: zoomin .3s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes zoomin { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.zoom-meta { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; color: var(--text); font-weight: 800; text-shadow: 0 2px 6px #000; }
+.zoom-meta .sub { color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 4px; }
+
+/* =========================================================================
+ * 演出フル強化
+ * ========================================================================= */
+
+/* ---- 背景の緩やかなアニメ ---- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(700px 500px at 15% 10%, rgba(176,107,255,.10), transparent 60%),
+    radial-gradient(700px 500px at 85% 20%, rgba(61,165,255,.10), transparent 60%),
+    radial-gradient(800px 600px at 50% 100%, rgba(255,184,0,.08), transparent 60%);
+  animation: bgdrift 18s ease-in-out infinite alternate;
+}
+@keyframes bgdrift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(0,-20px) scale(1.05); } }
+
+/* ---- オリパのホバー浮き ---- */
+.oripa { transition: transform .18s ease, box-shadow .18s ease; }
+.oripa:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+
+/* ---- 3Dホログラム傾き（JSが --rx/--ry/--gx/--gy を更新） ---- */
+.tcg { transform-style: preserve-3d; will-change: transform; transition: transform .12s ease; }
+.tcg.tilt { transform: perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+.tcg .glare {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.55), transparent 45%);
+  transition: opacity .15s ease;
+}
+.tcg.tilt .glare { opacity: 1; }
+
+/* ---- キラキラ粒子（holoカード） ---- */
+.tcg .sparkles { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.tcg .sparkles::before, .tcg .sparkles::after {
+  content: ""; position: absolute; inset: 0;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle, #fff 0 1px, transparent 1.5px);
+  background-position: 20% 30%, 70% 25%, 40% 75%, 85% 65%;
+  background-size: 30px 30px;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.tcg .sparkles::after { background-position: 55% 50%, 30% 60%, 80% 40%, 15% 80%; animation-delay: .9s; }
+@keyframes twinkle { 0%,100% { opacity: .15; transform: scale(.8); } 50% { opacity: .9; transform: scale(1.1); } }
+
+/* ---- めくる前のオーラ予兆（裏面） ---- */
+.card-back.aura-r   { box-shadow: 0 0 18px 2px #3da5ffaa; }
+.card-back.aura-sr  { box-shadow: 0 0 26px 4px #b06bffcc; animation: auraPulse .4s ease-in-out infinite; }
+.card-back.aura-ssr { box-shadow: 0 0 34px 6px #ffb800; animation: auraPulse .3s ease-in-out infinite; }
+@keyframes auraPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
+
+/* ---- SSR集中線スポットライト ---- */
+.rays {
+  position: fixed; inset: -20%; z-index: 58; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255,221,120,.0) 0deg 6deg, rgba(255,221,120,.22) 6deg 12deg);
+}
+.rays.go { animation: raysgo 1.1s ease-out; }
+@keyframes raysgo {
+  0% { opacity: 0; transform: rotate(0deg) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(40deg) scale(1.2); }
+}
+
+/* ---- 画面シェイク ---- */
+.shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake {
+  10%,90% { transform: translateX(-2px); } 20%,80% { transform: translateX(3px); }
+  30%,50%,70% { transform: translateX(-6px); } 40%,60% { transform: translateX(6px); }
+}
+
+/* ---- 結果サマリー ---- */
+.summary {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin: 4px 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-2); animation: pop .3s ease;
+}
+.summary .chip { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; color: #11151c; }
+.summary .total { margin-left: auto; font-weight: 800; color: var(--accent); }
+.summary .total b { font-size: 16px; }
+.summary.hidden { display: none; }
+
+/* ---- NEWバッジ ---- */
+.new-badge {
+  position: absolute; top: -6px; left: -6px; z-index: 3;
+  background: var(--good); color: #062013; font-weight: 900; font-size: 10px;
+  padding: 2px 7px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  animation: newpop 1s ease-in-out infinite;
+}
+@keyframes newpop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* ---- 設定セレクト ---- */
+.setting { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.setting select {
+  font-family: inherit; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-weight: 700; cursor: pointer;
+}
+
+/* ---- 天井表示 ---- */
+.pity { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.pity b { color: var(--accent); }
+
+/* ---- もう一度引く ---- */
+.ra-right { display: flex; gap: 12px; align-items: center; }
+
+/* ---- 排出履歴 ---- */
+.hist-list { display: flex; flex-direction: column; gap: 10px; }
+.hist-row {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+.hist-row.hl { border-color: #ffb80088; box-shadow: 0 0 0 1px #ffb80044, 0 0 18px #ffb80022; }
+.hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hist-oripa { font-weight: 800; font-size: 14px; }
+.hist-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.hist-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+.hist-chips .chip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; color: #11151c; }
+.hist-best { font-size: 12px; color: var(--muted); }
+.pity-tag { background: #e23b3b; color: #fff; font-size: 10px; font-weight: 900; padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+
+/* =========================================================================
+ * 📱 スマホ対応（レスポンシブ）
+ * ========================================================================= */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .brand { font-size: 17px; }
+  .wallet { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 8px 12px; font-size: 13px; }
+  .points { padding: 7px 12px; font-size: 13px; }
+  .setting { font-size: 11px; }
+  .container { padding: 16px 12px 64px; }
+
+  .oripa-grid { grid-template-columns: 1fr; }
+
+  .result-box { padding: 16px; }
+  .result-title { font-size: 14px; }
+  .result-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .flip-card { width: 100%; }
+  .coll-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .coll-item { width: 100%; }
+  .coll-item .tcg, .coll-card-wrap { width: 100%; }
+  .tcg { width: 100%; }
+  .zoom-overlay .tcg { width: 80vw; }
+
+  .pack { width: 160px; }
+  .result-actions { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .ra-right { width: 100%; }
+  .ra-right .btn { flex: 1; }
+  #reveal-all-btn { width: 100%; }
+  .summary { font-size: 12px; }
+}
+
+/* タップ時のハイライトを抑制（スマホ） */
+button, .flip-card, .coll-card-wrap, .pack, .tab { -webkit-tap-highlight-color: transparent; }
+
+/* ---- collection ---- */
+.coll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; justify-items: center; }
+.coll-item { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 132px; }
+.coll-item .sub { font-size: 11px; color: var(--muted); text-align: center; }
+.coll-item .qty-badge {
+  position: absolute; top: -6px; right: -6px; z-index: 3;
+  background: var(--accent); color: #1a1300; font-weight: 900; font-size: 11px;
+  padding: 2px 7px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.coll-card-wrap { position: relative; }
+.coll-actions { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.coll-actions button { font-size: 11px; padding: 6px 8px; }
+.empty { color: var(--muted); padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 80;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+.tabs { display: flex; gap: 8px; margin: 8px 0 4px; }
+.tab { padding: 8px 16px; border-radius: 999px; background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.tab.active { background: var(--panel-2); color: var(--text); }
+.note { font-size: 12px; color: var(--muted); line-height: 1.7; }

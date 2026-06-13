@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>オリパガチャ（プロトタイプ）</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ORIPA<span>GACHA</span></div>
+    <div class="wallet">
+      <div class="points">所持pt: <b id="points-value">0</b></div>
+      <div class="charge-group">
+        <span class="charge-label">チャージ</span>
+        <button class="btn" data-charge="1000">＋1千</button>
+        <button class="btn" data-charge="10000">＋1万</button>
+        <button class="btn" data-charge="100000">＋10万</button>
+      </div>
+      <label class="setting">演出
+        <select id="reveal-mode">
+          <option value="auto">1枚ずつ自動</option>
+          <option value="tap">タップでめくる</option>
+          <option value="skip">スキップ</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost" id="mute-btn">🔊 音ON</button>
+      <button class="btn btn-ghost" id="bgm-btn">🎵 BGM OFF</button>
+      <button class="btn btn-ghost" id="reset-btn">リセット</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab" data-tab="gacha">ガチャ</button>
+      <button class="tab" data-tab="collection">所持カード</button>
+      <button class="tab" data-tab="history">履歴</button>
+    </div>
+
+    <!-- ガチャ画面 -->
+    <section id="view-gacha">
+      <div class="section-title">オリパを選ぶ</div>
+      <div class="oripa-grid" id="oripa-grid"></div>
+      <p class="note" style="margin-top:24px">
+        ※ これは動作確認用プロトタイプです。決済は行われず、ポイントは画面内の擬似通貨です。<br>
+        ※ 当たりは「ポイント還元」「発送申請」の両方の導線を所持カード画面に用意しています（事業化時にどちらを採用するか選べます）。
+      </p>
+    </section>
+
+    <!-- 所持カード画面 -->
+    <section id="view-collection" style="display:none">
+      <div class="section-title">所持カード</div>
+      <div class="coll-grid" id="coll-grid"></div>
+    </section>
+
+    <!-- 履歴画面 -->
+    <section id="view-history" style="display:none">
+      <div class="section-title">排出履歴（最新50件）</div>
+      <div class="hist-list" id="history-list"></div>
+    </section>
+  </div>
+
+  <!-- 結果オーバーレイ -->
+  <div class="overlay" id="overlay">
+    <div class="result-box">
+      <div class="result-title" id="result-title"></div>
+
+      <!-- ①パック開封ステージ -->
+      <div class="pack-stage" id="pack-stage" style="display:none">
+        <div class="pack" id="pack"></div>
+        <div class="pack-hint" id="pack-hint">タップで開封</div>
+      </div>
+
+      <!-- ②めくり結果ステージ -->
+      <div id="reveal-stage" style="display:none">
+        <div class="summary hidden" id="summary"></div>
+        <div class="result-grid" id="result-grid"></div>
+        <div class="result-actions">
+          <button class="btn btn-ghost" id="reveal-all-btn">全部めくる</button>
+          <div class="ra-right">
+            <button class="btn" id="repeat-btn">もう一度引く</button>
+            <button class="btn btn-primary" id="result-close">受け取る</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSR金フラッシュ / 集中線 / 紙吹雪 / カードズーム -->
+  <div class="flash" id="flash"></div>
+  <div class="rays" id="rays"></div>
+  <div class="confetti" id="confetti"></div>
+  <div class="zoom-overlay" id="zoom"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 順番に読み込む（モジュール不使用なので file:// で直接開ける） -->
+  <script src="data.js"></script>
+  <script src="gacha.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
